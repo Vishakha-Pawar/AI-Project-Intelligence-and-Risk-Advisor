@@ -1,0 +1,659 @@
+[Page 1]
+Coaching Center Management Application 
+1. Project Overview 
+This app connects teachers, students and parents in one place. A teacher records an event once 
+(attendance, marks, homework or a fee). The app saves it, updates every dashboard, and sends approved 
+updates by WhatsApp, with in-app notices and SMS as backup. 
+Core promise: record once in the app, see it in every dashboard, and send approved updates 
+through WhatsApp. 
+Design principles 
+• 
+The app database is the official record. WhatsApp and SMS only carry messages; a failed 
+message never removes a saved record. 
+• 
+Teachers do the daily jobs (attendance, homework, marks). 
+• 
+Parents see only their own child. 
+• 
+AI helps with explanations, drafts and insights; the teacher decides anything that affects a grade 
+or a student's status. 
+• 
+Privacy first: consent for every channel, minimum data in messages, full details only after login. 
+Primary objectives 
+• 
+Replace paper registers, scattered messages and repeated data entry. 
+• 
+Give teachers one place for classes, attendance, assignments, tests, marks and fees. 
+• 
+Give students clear access to tasks, feedback, schedules and progress. 
+• 
+Give parents a view of their child's attendance, marks, homework, fees and teacher updates. 
+• 
+Give the owner one clear view of fees, results and attendance across the center. 
+• 
+Use AI to support teaching and learning, with teacher oversight. 
+2. Problem and Goals 
+Problem: Coaching centers use paper registers, WhatsApp groups and Excel. Data is repeated, lost, and 
+parents are not informed on time. 
+Goals 
+1. Enter data once, use it everywhere. 
+2. Save teacher time (target: attendance for a batch in under 30 seconds). 
+3. Keep parents informed without extra work from the teacher. 
+4. Help students improve using simple, honest insights. 
+5. Keep student data private and secure. 
+Success measures (so you can prove the app works) 
+• 
+Attendance time per batch (before vs after). 
+• 
+Percentage of fees collected on time. 
+• 
+Percentage of parents who open at least one update per week.
+
+[Page 2]
+• 
+Number of at-risk students helped before an exam failure. 
+3. Users and Permissions  
+Role 
+Can do 
+Cannot do 
+Owner / Admin 
+Everything in the center: staff, classes, fees, reports, 
+settings, exports 
+Nothing hidden from the 
+owner, but every action is 
+logged 
+Teacher 
+Own classes: attendance, homework, tests, marks, 
+materials, announcements 
+See center-wide fee totals 
+or other teachers' private 
+notes 
+Accountant / 
+Front desk 
+(new) 
+Admissions, fee plans, payments, receipts, 
+reminders 
+Edit marks or attendance 
+Student 
+Own timetable, homework, submissions, marks, 
+feedback, AI tutor, doubts 
+See other students' data 
+Parent / 
+Guardian 
+Linked child: attendance, marks, homework, fees, 
+receipts, contact teacher, raise a query 
+See any other child 
+AI service 
+Read only the minimum authorized data, produce 
+drafts 
+Publish or grade by itself 
+WhatsApp / 
+SMS provider 
+Deliver approved templates, return status 
+Store official records 
+Payment 
+provider 
+(UPI/card) 
+Process payment, return result 
+Access academic data 
+4. Modules  
+1. Account and Access - login with mobile number + OTP (easier than passwords), roles, parent-
+child linking, device sessions. 
+2. Center Setup - classes, batches, subjects, rooms, timetable, teacher assignment, enrollment. 
+3. Attendance - bulk one-tap marking, QR check-in, late/leave status, correction history. 
+4. Homework - assign, attach, submit (text/photo/PDF), feedback, completion status. 
+5. Tests and Marks - create test, enter marks (or upload sheet), publish, correct with audit trail, 
+rank/analysis. 
+6. Fees - plans, installments, late fee rules, UPI/online payment, receipts, auto reminders, 
+defaulter list. 
+7. Communication - announcements, parent-teacher chat, meeting booking, query on a record. 
+8. Notifications - in-app always, WhatsApp if eligible, SMS fallback, delivery log. 
+9. Reports and Insights - student, class, teacher and center reports; export to PDF/Excel.
+
+[Page 3]
+10. AI Tools - tutor, question generator, weak-topic insights, revision plan, draft feedback. 
+11. Admin and Safety - audit log, backups, data retention, consent records. 
+5. Use Case Diagram 
+Actors are outside the system box. Each line shows what the actor can do. 
+ 
+use case diagram · 5 roles, 11 use cases 
+How to read it: 'include' means it always happens (login, permission check, saving). 'extend' means it 
+happens only when a condition is true (WhatsApp consent, WhatsApp failure). 
+6. Application Flowchart and Activity Diagrams 
+6.1 Application Flowchart: All Roles 
+Each role follows its own journey, but every action ends in the same shared student record. AI then 
+studies that record and updates the recommendations, and the user returns to their own dashboard.
+
+[Page 4]
+application flowchart · 3 roles, 1 shared record, 1 learning loop 
+What this adds
+
+[Page 5]
+• 
+A learning loop: shared record, AI analysis, updated recommendations, back to the dashboards. 
+It runs after every test and once a week (Algorithm H). 
+• 
+Clear role journeys: the teacher works in a fixed order (timetable, homework, tests, AI drafts, 
+attendance, AI reports, feedback); the student studies, submits, gets marks and follows a study 
+plan; the parent watches progress, pays fees and contacts the teacher. 
+• 
+Upload answers: students submit work as text, photo or PDF, which also prepares the way for 
+answer-sheet scanning. 
+• 
+Study materials: notes and the AI tutor sit next to each topic, so a weak topic always has 
+something to study. 
+6.2 Teacher records attendance (with swimlanes) 
+ 
+activity diagram · 3 lanes, 2 decisions
+
+[Page 6]
+A failed WhatsApp send never undoes the saved record. The same flow covers homework and fee 
+updates. 
+6.3 Marks: draft, publish, correct 
+ 
+activity diagram · marks, 2 decisions 
+6.4 Fee payment and reminders 
+ 
+activity diagram · fee reminders, 2 decisions
+
+[Page 7]
+6.5 Parent raises a query on a record (new) 
+ 
+activity diagram · parent query, 1 decision 
+7. System Architecture (Simple View) 
+ 
+system architecture · 6 layers
+
+[Page 8]
+Why a queue: the teacher's Save must finish fast. Sending messages happens in the background, so a 
+slow WhatsApp never makes the app slow. 
+8. Core Algorithms 
+A. Login with OTP and role-based access 
+INPUT: mobile number 
+1. Check number exists and account is active. If not, show generic message. 
+2. Generate 6-digit OTP, store only its hash, expiry = 5 minutes. 
+3. Send OTP by SMS/WhatsApp. Limit to 3 requests per 10 minutes. 
+4. User enters OTP. Compare hash. After 5 wrong tries, lock for 15 minutes. 
+5. If correct, load role and allowed centers/classes/children. 
+6. Create session token (short life + refresh token). 
+7. On EVERY request: verify token, then check role + scope. 
+8. Write a security log entry (login, failure, logout). 
+OUTPUT: session limited to the user's role scope 
+B. Save record and notify (main engine) 
+INPUT: actor, student, activity type, data 
+1. Verify actor session and permission for this student/class. 
+2. Validate fields and rules (date not in future, score <= max, etc.). 
+3. BEGIN TRANSACTION 
+      save record 
+      write audit log 
+      create notification rows (one per recipient) 
+   COMMIT. If anything fails: ROLLBACK, show error, send nothing. 
+4. Put 'notify' jobs into the queue (this is after commit). 
+5. Return success to teacher immediately. 
+6. Background worker runs Algorithm C for each notification. 
+OUTPUT: durable record + notices; delivery happens separately 
+C. WhatsApp routing with duplicate prevention 
+INPUT: event, recipient 
+1. key = hash(event_id + recipient_id + channel) 
+2. If key already exists in delivery table -> STOP (no duplicate). 
+3. Load recipient preferences: language, channel, quiet hours. 
+4. Check consent, verified number, opt-out. If fail -> mark 'skipped'. 
+5. If inside quiet hours (e.g. 9 PM - 7 AM) -> schedule for morning, 
+   except urgent events. 
+6. Choose approved template in recipient's language. 
+7. Fill placeholders with minimum data (no marks details in preview). 
+8. Send to provider. Save provider message id, status = queued. 
+9. On webhook: update status sent / delivered / read / failed. 
+10. If failed with temporary error -> retry after 1, 5, 30 minutes (max 3). 
+11. If still failed -> send SMS fallback (if allowed) or keep in-app only. 
+OUTPUT: auditable delivery status; no duplicate messages 
+D. At-risk student early warning (new) 
+This gives the teacher a short list of students who need help, with reasons. It is a guide, not a label.
+
+[Page 9]
+INPUT: last 30 days of attendance, last 3 tests, homework completion 
+1. attendance_rate  = present days / total days          (0 to 1) 
+2. marks_trend      = (avg of last 2 tests - avg of previous tests) / 100 
+3. homework_rate    = submitted on time / assigned        (0 to 1) 
+4. Risk score = 0.4 x (1 - attendance_rate) 
+              + 0.35 x max(0, -marks_trend) x 2   (cap at 1) 
+              + 0.25 x (1 - homework_rate) 
+5. Level: score < 0.25 Low | 0.25-0.5 Watch | > 0.5 Needs attention 
+6. Store the top 2 reasons (e.g. 'Absent 6 of last 10 days'). 
+7. Show to the teacher only. Teacher decides action: 
+   call parent / extra class / ignore. 
+8. Recalculate weekly. Track whether the student improved. 
+OUTPUT: ranked watch-list with plain-language reasons 
+The weights are a starting point; tune them with real center data after a few months. 
+E. Weak-topic detection and revision plan 
+INPUT: test questions tagged with topic, student answers 
+1. For each topic: topic_score = marks earned / marks possible. 
+2. Need at least 3 questions in a topic, else mark 'not enough data'. 
+3. Weak topics = those below 50% or 20 points under the student's own average. 
+4. Ask AI to draft: 3 practice questions per weak topic + 7-day plan 
+   (20-30 minutes per day). 
+5. Mark everything 'AI Draft'. Teacher can edit or approve. 
+6. Student sees only approved plan. 
+7. After next test, compare the topic score and update the plan. 
+OUTPUT: topic-wise guidance, reviewed by teacher 
+F. Timetable conflict check (new) 
+INPUT: new session (teacher, room, batch, day, start, end) 
+1. Find sessions on the same day that overlap in time: 
+      overlap if new.start < old.end AND new.end > old.start 
+2. If same teacher overlaps -> reject: 'Teacher already teaching'. 
+3. If same room overlaps -> reject: 'Room occupied'. 
+4. If same batch overlaps -> reject: 'Batch has another class'. 
+5. If all clear -> save session and notify students. 
+OUTPUT: conflict-free timetable 
+G. Fee reminder scheduling 
+DAILY JOB at 9 AM: 
+1. Find installments with status = unpaid. 
+2. For each: days_left = due_date - today. 
+3. If days_left is 3, 0, or -3 (and not already sent for that stage): 
+      create reminder notification (Algorithm C handles delivery). 
+4. If overdue > 7 days -> add to defaulter list for owner. 
+5. When payment arrives -> mark paid, stop reminders, create receipt. 
+H. Shared learning loop (new) 
+This is the loop at the bottom of the application flowchart. It turns saved records into guidance and 
+brings it back to every dashboard. 
+TRIGGER: a test is published, homework is graded, or the weekly job runs 
+1. Read the shared student record: attendance, marks, topic scores,
+
+[Page 10]
+homework completion, doubts asked. 
+2. Run Algorithm D (risk level) and Algorithm E (weak topics). 
+3. Ask the AI service for draft practice questions and a study plan, 
+   using the student ID and only the data needed. 
+4. Save everything as 'AI Draft' with the reasons shown. 
+5. Teacher reviews, edits or rejects the drafts. 
+6. Approved items appear on the student dashboard (study plan, weak 
+   topics) and in the parent progress report. 
+7. Next test or homework result feeds step 1 again, and the system 
+   compares before and after to see whether the plan helped. 
+OUTPUT: updated recommendations and reports, always teacher-reviewed 
+9. Data Model (Improved) 
+Entity 
+Key fields 
+Relationship 
+Center 
+center_id, name, settings, language 
+has many users, classes 
+User 
+user_id, name, mobile, role, language, status 
+belongs to a center 
+Student 
+student_id, user_id, admission_no, status 
+belongs to batches 
+GuardianLink 
+parent_id, student_id, relation, verified 
+links parent to child 
+Batch 
+batch_id, name, subject, teacher_id, room 
+has many students and 
+sessions 
+Session 
+session_id, batch_id, day, start, end, room 
+for timetable 
+Attendance 
+student_id, session_id, date, status, recorded_by 
+one per student per 
+session 
+Assignment / 
+Submission 
+title, due, files, status, feedback 
+student submits 
+Assessment / 
+Result 
+test_id, student_id, score, max, topic_scores, 
+published 
+has audit history 
+FeePlan / 
+Installment / 
+Payment 
+plan, due_date, amount, status, receipt_no 
+per student 
+Notification 
+recipient, event_ref, channel, status 
+one per recipient 
+Delivery 
+notification_id, idempotency_key, provider_id, 
+status, failure_code 
+many attempts 
+Query 
+record_ref, parent_id, message, status 
+parent raised 
+RiskSnapshot 
+student_id, week, score, reasons 
+weekly 
+AIDraft 
+type, student_id, content, review_status, 
+teacher approved
+
+[Page 11]
+Entity 
+Key fields 
+Relationship 
+reviewed_by 
+AuditLog 
+actor, action, old_value, new_value, time 
+every change 
+Consent 
+user_id, channel, given_at, withdrawn_at 
+WhatsApp/SMS consent 
+10. WhatsApp and SMS Notification Design 
+Automated WhatsApp messages need the WhatsApp Business Platform or an approved provider; a 
+normal personal WhatsApp account is not a safe automation backend. The app database stays the 
+official record, and SMS is the fallback. 
+Event 
+Example message (short, no private details) 
+Attendance 
+Attendance update: [Student] was marked [Present/Absent] for [Class] 
+on [Date]. View the record in the app. 
+Marks published 
+New result available for [Assessment]. Sign in to view the score and 
+teacher feedback. 
+Homework 
+New homework: [Subject/Title], due [Date]. Open the app for 
+instructions and submission. 
+Fee reminder 
+A fee payment of [Amount] is due on [Date]. Pay with the link or view 
+your account in the app. 
+Payment receipt 
+Payment recorded for [Student]. Receipt reference: [Reference]. 
+Announcement 
+New announcement from [Center]. Open the app for details. 
+Weekly digest 
+Weekly summary for [Student]: attendance [x%], homework pending 
+[n], next fee due [Date]. 
+Operational rules 
+• 
+Collect consent and verify each parent and student number before messaging; keep a consent 
+record per channel. 
+• 
+Give a clear way to change preferences or opt out; respect quiet hours (for example 9 PM to 7 
+AM). 
+• 
+Use approved templates when required, in the recipient's language; platform rules and pricing 
+can change. 
+• 
+Keep sensitive details out of message previews; link to the signed-in app for full records. 
+• 
+Never expose one student's information to another family, and never use group messages for 
+personal data. 
+• 
+'Sent' does not prove the message was read; show real status (queued, sent, delivered, read, 
+failed, skipped). 
+• 
+Make retries idempotent so a message is never sent twice.
+
+[Page 12]
+• 
+If WhatsApp is unavailable, saved records and in-app notices remain available, and SMS can be 
+used where allowed. 
+11. AI Features and Guardrails 
+AI supports teaching and learning. It never publishes, grades or labels a student by itself. 
+Feature 
+Use 
+Guardrail 
+AI tutor 
+Explain topics and answer 
+learning questions 
+Age-appropriate answers; points the 
+student to the teacher when unsure 
+Question generator 
+Draft quizzes and question 
+papers 
+Teacher checks accuracy, syllabus fit, 
+difficulty and answer key 
+Smart learning path 
+Suggest revision from 
+performance and completion 
+Guidance only, never a fixed label or a high-
+stakes decision 
+Homework help 
+Evaluate objective work, 
+draft feedback 
+Teacher confirms the grade; AI contribution 
+is disclosed 
+Progress insights 
+Summarize attendance, 
+marks and completion trends 
+Transparent indicators; no personality or 
+trait diagnosis 
+Doubt wall 
+First hint for a student's 
+doubt 
+Teacher answers if the hint is not enough; 
+student can report a wrong answer 
+At-risk watch-list 
+Rank students who may need 
+help (Algorithm D) 
+Visible to teachers only; shows reasons; 
+teacher decides the action 
+Data rules for AI 
+• 
+Confirm the requester may use that student's data, and send only the scores, topic tags and 
+completion data needed. 
+• 
+Use a student ID instead of a name when calling an outside AI service. 
+• 
+Mark every AI output as a draft until a teacher approves it. 
+• 
+Re-evaluate recommendations after the next test or assignment. 
+12. Innovative Features to Add 
+Sorted by value versus effort. Start with the first group. 
+High value, low effort (add in MVP or Phase 2) 
+1. One-tap bulk attendance - everyone starts as Present; the teacher only taps the absent ones. 
+Cuts time from minutes to seconds. 
+2. QR code check-in - each student has a QR on their ID or phone; scan at the door. Attendance is 
+marked with a time stamp (also shows late arrivals). 
+3. Weekly parent digest - one friendly message every Sunday: attendance %, last test, homework 
+pending, fee status. Fewer messages, more reading.
+
+[Page 13]
+4. Multi-language - English, Marathi, Hindi for messages and screens. Parents respond far better to 
+their own language. 
+5. Parent 'Raise a query' button on any record, so disputes are solved inside the app, not in angry 
+phone calls. 
+6. UPI payment link in fee reminders - parent pays in two taps and the receipt is automatic. 
+Medium effort (Phase 3-4) 
+7. At-risk early warning (Algorithm D) with suggested action for the teacher. 
+8. Two-way WhatsApp - parent replies '1' to confirm they saw a message or '2' to request a call 
+from the teacher. 
+9. Doubt wall - student posts a photo of a doubt; AI gives a first hint; teacher answers if still 
+unclear. Teacher sees the most common doubts per topic and can plan the next lecture. 
+10. Offline mode - teacher marks attendance without internet; the app syncs when back online. 
+11. Installment plans and sibling discounts - normal in coaching centers. 
+12. Automatic test analysis - class average, topper list (optional), question-wise difficulty, topic heat 
+map. 
+Advanced (after launch) 
+13. Photo-based answer sheet scanning - scan a sheet, AI suggests marks, teacher confirms. 
+14. Student streaks and badges for homework and attendance (private, no public ranking that 
+shames low scorers). 
+15. Parent-teacher meeting scheduler with available slots and reminders. 
+16. Certificates and progress report cards as auto-generated PDFs. 
+17. Lead and admission tracker - enquiries, demo class, follow-ups, conversion. Helps the owner 
+grow, not just manage. 
+18. Teacher workload and payroll helper - classes taken, substitutions, monthly summary. 
+19. Proxy attendance guard - flag a QR scanned twice from the same device or outside the center 
+location. 
+20. Owner dashboard - fee collection, attendance trend, batch-wise results, dropout risk, all in one 
+screen. 
+13. Making It Easy to Use 
+Design rules 
+• 
+Three-tap rule: any daily task (attendance, homework, marks) takes at most three taps from the 
+home screen. 
+• 
+Role-based home screens: the teacher sees 'Today's classes'; the parent sees 'My child today'; 
+the student sees 'To do today'. 
+• 
+Smart defaults: default Present, default due date = next class, default language = user's 
+language. 
+• 
+Undo for 10 seconds after saving attendance or publishing marks. 
+• 
+Plain status words: Saved, Sent, Delivered, Failed, Skipped (with a reason). 
+• 
+Large buttons, mobile first, low-data mode for poor networks.
+
+[Page 14]
+• 
+Guided first-time setup: import students from Excel, link parents by mobile number, done in 
+under 30 minutes. 
+• 
+Never block the teacher because a message failed. 
+Simple home screens 
+TEACHER HOME              PARENT HOME               STUDENT HOME 
+[Today's classes]         [Child: Name]             [To do today] 
+[Mark attendance]         Attendance: 92%           Homework due: 2 
+[Add homework]            Last test: 78/100         Next class: 5 PM 
+[Enter marks]             Fee: Due 5 Nov            [Ask AI tutor] 
+[Students needing help]   [Pay fee] [Message]       [My study plan] 
+14. Security, Privacy and Quality Requirements 
+• 
+OTP or password login, short sessions, device list with 'log out everywhere'. 
+• 
+Role + scope check on every request (never only in the screen). 
+• 
+Encrypted traffic and encrypted backups; test restore regularly. 
+• 
+Minimum data in WhatsApp messages; details only after login. 
+• 
+Guardian consent for minors; separate consent record for each channel. 
+• 
+Retention rule: for example delete or archive data one year after the student leaves, unless law 
+requires otherwise. 
+• 
+AI sees only the minimum data it needs; never sends names to external AI if not needed (use 
+student ID). 
+• 
+Audit log for marks, attendance, fee changes. Nothing is silently overwritten. 
+Quality requirements 
+• 
+Reliability: save the academic record before any outside message is sent; use retries and status 
+tracking. 
+• 
+Usability: simple dashboards, readable reports, mobile-friendly screens and clear error 
+messages. 
+• 
+Accessibility: readable text, keyboard navigation and clear status labels (words, not colour 
+alone). 
+• 
+Maintainability: keep users, academics, fees, AI and notifications as separate modules. 
+• 
+Performance: the teacher's Save returns in about a second; messages go out in the background. 
+15. Suggested Technology (Practical Choice) 
+Part 
+Option 
+Mobile app 
+Flutter or React Native (one code, Android + iOS) 
+Web admin 
+React / Next.js 
+Backend 
+Node.js (NestJS) or Python (Django/FastAPI) 
+Database 
+PostgreSQL 
+Queue and jobs 
+Redis + BullMQ or Celery
+
+[Page 15]
+Part 
+Option 
+File storage 
+S3-compatible storage 
+Messaging 
+WhatsApp Business Platform via an approved provider; SMS provider as 
+fallback 
+Payments 
+Razorpay / Cashfree with UPI 
+AI 
+A hosted AI API behind your own server, with prompt and data limits 
+Check provider pricing and policy before you commit; they change. 
+16. Development Plan 
+Phase 
+Build 
+Result 
+1 - Foundation (3-4 
+weeks) 
+OTP login, roles, center, batches, student import, 
+parent linking 
+Real users can sign 
+in 
+2 - Daily academics (4-5 
+weeks) 
+Bulk attendance, homework, tests, marks with 
+draft/publish, audit log, dashboards 
+This is your MVP - 
+teachers feel the 
+time saving 
+3 - Notifications (3 
+weeks) 
+In-app notices, consent, WhatsApp templates, 
+queue, retries, delivery log, weekly digest 
+Parents stay 
+informed 
+4 - Money and talk (3-4 
+weeks) 
+Fee plans, UPI, receipts, reminders, announcements, 
+parent queries 
+Owner sees clear 
+benefit 
+5 - Smart features (4 
+weeks) 
+Risk watch-list, weak topics, AI tutor and question 
+drafts, doubt wall 
+Differentiator 
+6 - Release (2-3 weeks) 
+Security review, backup test, accessibility, pilot at 
+one center, training 
+Safe launch 
+Tip: pilot with one real center after Phase 2 and listen to the teachers. Their feedback is worth more 
+than any extra feature. 
+17. Risks and Solutions 
+Risk 
+Solution 
+Teachers find it slow and go back to paper 
+Bulk attendance, QR, offline mode, training 
+Parents ignore the app 
+WhatsApp digest, regional language, simple screens 
+WhatsApp rules or pricing change 
+Keep channel layer separate; SMS and in-app 
+fallback 
+Wrong marks published 
+Draft then publish, undo window, audit trail
+
+[Page 16]
+Risk 
+Solution 
+AI gives wrong answer 
+Label as AI draft, teacher review, report-answer 
+button 
+Data leak 
+Role checks, encryption, minimum data in 
+messages, audit logs 
+Too many features at once 
+Ship MVP first, add one phase at a time 
+18. Acceptance Checklist 
+• 
+Teacher can create a batch and import students in under 30 minutes. 
+• 
+Teacher can mark attendance for a batch in under 30 seconds. 
+• 
+Marks stay hidden until published; corrections keep full history. 
+• 
+Parent and student see only their permitted records. 
+• 
+Publishing an eligible event creates an in-app notice and attempts WhatsApp. 
+• 
+WhatsApp failure never removes a saved record; SMS or in-app fallback works. 
+• 
+Retries never send the same message twice. 
+• 
+Parent can change preferences, opt out, and raise a query on any record. 
+• 
+Fee reminders run automatically and receipts are generated on payment. 
+• 
+AI content is always labeled and reviewed before reaching students. 
+• 
+Owner can export data and restore from a backup.

@@ -1,0 +1,4 @@
+Sl No,Submitted By,Submitted Date,Description,Detected Sprint,Assigned To,Type Of Defect,Action Taken,Action Taken Date,Status(Open/Closed),Remarks
+1,keshav,2026-07-03,"In the code editor section the detail insights were not being given by AI model.",Sprint 1,keshav,Standards,"In the backend the prompt section calling the model via API is changed from simple to detailed prompting.",2026-07-05,Closed,"Issue has been resolved and user is able to see in-detail insights."
+2,QA Lead,2026-07-06,"Scanned PDF files without text layer return empty extraction.",Sprint 2,keshav,Defect,"Added OCR-required status detection and clear user guidance.",2026-07-07,Closed,"Handled gracefully in PDFProcessor."
+3,Security Reviewer,2026-07-08,"Potential prompt injection from uploaded document headers.",Sprint 2,keshav,Security,"Implemented untrusted document text isolation delimiters.",2026-07-09,Closed,"Delimiters prevent prompt breakout."

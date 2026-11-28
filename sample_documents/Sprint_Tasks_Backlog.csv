@@ -1,0 +1,6 @@
+US ID,Task ID,Task Description,Task Start Date,Task Completion Date,Team Member,Activity,Status,Original Estimate Effort (In Hours)
+US-01,T-01,"When user clicks on the Analyze Code button in the Code Editor, they should be able to get the complete insight of the code.",46204.0,46207.0,keshav,Unit Test,3- Completed,3.0
+US-01,T-02,"The Quick Analyze should be the fast and easy to dive into section, where it should be used for quick analysis of the code.",46209.0,46212.0,keshav,Unit Test,3- Completed,2.0
+US-02,T-03,"Build RAG retrieval pipeline with Sentence Transformers embeddings and ChromaDB.",46214.0,46218.0,keshav,Development,3- Completed,5.0
+US-03,T-04,"Implement Risk Detection and Delivery Forecasting Agent with structured Pydantic schema.",46220.0,,keshav,Development,In Progress,4.0
+US-04,T-05,"Design interactive Streamlit SaaS dashboard with Plotly visual cards.",46222.0,,keshav,UI Development,Pending,6.0
